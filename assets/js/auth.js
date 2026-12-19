@@ -7,21 +7,29 @@ const registerForm = document.getElementById('register-form');
 if (loginForm) {
 loginForm.addEventListener('submit', async (e) => {
 e.preventDefault();
+
 msg.textContent = 'Signing in...';
 
-const form = new FormData(loginForm);
+try {
+  if (!window.sb) {
+    throw new Error('Supabase connection is not ready. Please refresh the page.');
+  }
 
-const { error } = await sb.auth.signInWithPassword({
-  email: form.get('email'),
-  password: form.get('password')
-});
+  const form = new FormData(loginForm);
 
-if (error) {
-  msg.textContent = error.message;
-  return;
+  const { error } = await sb.auth.signInWithPassword({
+    email: form.get('email'),
+    password: form.get('password')
+  });
+
+  if (error) throw error;
+
+  msg.textContent = 'Login successful. Redirecting...';
+  window.location.href = 'dashboard.html';
+
+} catch (error) {
+  msg.textContent = error.message || 'Login failed. Please try again.';
 }
-
-location.href = 'dashboard.html';
 
 });
 }
@@ -30,32 +38,40 @@ location.href = 'dashboard.html';
 if (registerForm) {
 registerForm.addEventListener('submit', async (e) => {
 e.preventDefault();
+
 msg.textContent = 'Creating account...';
 
-const form = new FormData(registerForm);
-
-const { data, error } = await sb.auth.signUp({
-  email: form.get('email'),
-  password: form.get('password'),
-  options: {
-    data: {
-      full_name: form.get('full_name'),
-      phone: form.get('phone'),
-      country: form.get('country'),
-      referral_code: form.get('referral_code')
-    }
+try {
+  if (!window.sb) {
+    throw new Error('Supabase connection is not ready. Please refresh the page.');
   }
-});
 
-if (error) {
-  msg.textContent = error.message;
-  return;
-}
+  const form = new FormData(registerForm);
 
-if (data.session) {
-  location.href = 'dashboard.html';
-} else {
-  msg.textContent = 'Registration successful. Please check your email to confirm your account.';
+  const { data, error } = await sb.auth.signUp({
+    email: form.get('email'),
+    password: form.get('password'),
+    options: {
+      data: {
+        full_name: form.get('full_name'),
+        phone: form.get('phone'),
+        country: form.get('country'),
+        referral_code: form.get('referral_code')
+      }
+    }
+  });
+
+  if (error) throw error;
+
+  if (data.session) {
+    msg.textContent = 'Registration successful. Redirecting...';
+    window.location.href = 'dashboard.html';
+  } else {
+    msg.textContent = 'Registration successful. Please check your email to confirm your account.';
+  }
+
+} catch (error) {
+  msg.textContent = error.message || 'Registration failed. Please try again.';
 }
 
 });

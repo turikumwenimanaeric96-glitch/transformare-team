@@ -1,0 +1,1 @@
+(function(){const c=window.TRANSFORMARE_CONFIG||{};if(!window.supabase||!c.SUPABASE_URL||!c.SUPABASE_PUBLISHABLE_KEY){console.error("Supabase configuration missing.");return;}window.sb=window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_PUBLISHABLE_KEY);})();
